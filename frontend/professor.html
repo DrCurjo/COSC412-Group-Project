@@ -1,13 +1,21 @@
+<!--
+  PROFILE WALKTHROUGH. The directory's View Professor link opens this page with an id query parameter.
+  setupProfessor in js/app.js merges sample and locally saved reviews, fills the header and review list, and sets #writeReviewButton to review.html?id=....
+  The .profile-hero, .content-card, .rating-pill, and .review-item rules in css/styles.css style those sections.
+-->
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Professor Profile | Towson Reviews</title>
+  <!-- Bootstrap provides the responsive grid, form styles, buttons, and utility classes. -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Load the project stylesheet after Bootstrap so project-specific styles can take precedence. -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body data-page="professor">
+  <!-- Shared navigation links connect the home page, directory, and review form. -->
   <nav class="navbar navbar-expand-lg navbar-dark tr-navbar">
     <div class="container">
       <a class="navbar-brand fw-bold" href="index.html">Towson Reviews</a>
@@ -22,13 +30,16 @@
   <main class="container py-5">
     <a href="search.html" class="small text-decoration-none">&larr; Back to search</a>
 
+    <!-- setupProfessor fills this section using the professor ID in the URL. -->
     <section id="professorHeader" class="profile-hero mt-3 mb-4"></section>
 
+    <!-- The summary and reviews stack on smaller screens and sit side by side on large screens. -->
     <div class="row g-4">
       <div class="col-lg-5">
         <section class="content-card h-100">
           <span class="eyebrow">Review summary</span>
           <h2 class="h4 mt-2">What students commonly say</h2>
+          <!-- The script inserts the prewritten summary from the sample professor record. -->
           <p id="aiSummary" class="text-secondary mb-0"></p>
         </section>
       </div>
@@ -40,18 +51,22 @@
               <span class="eyebrow">Student feedback</span>
               <h2 class="h4 mt-2 mb-0">Reviews</h2>
             </div>
+            <!-- The script adds the current professor ID to this link for form preselection. -->
             <a id="writeReviewButton" class="btn btn-tr-gold" href="review.html">Write a review</a>
           </div>
+          <!-- The script inserts stored and starter reviews here. -->
           <div id="reviewList" class="mt-4"></div>
         </section>
       </div>
     </div>
   </main>
 
+  <!-- The footer identifies the course project. -->
   <footer class="tr-footer">
     <div class="container py-4">Towson Reviews · COSC 412 Group 5</div>
   </footer>
 
+  <!-- Load the Bootstrap component bundle, then the shared app script after the page markup. -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/app.js"></script>
 </body>
