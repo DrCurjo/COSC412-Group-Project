@@ -18,5 +18,19 @@ def summarize(request: SummaryRequest):
     try:
         return summarize_professor(request.name, request.reviews)
     except errors.APIError as e:
-        #TODO: decide what the backend should see for a 429 vs a 503
-        raise HTTPException(status_code = 502, detail = f"Gemini error {e.code}")
+        print("Gemini error:", e)  #shows the full error in the FastAPI terminal for debugging
+
+        #429 = we hit the rate limit, 5xx = Gemini is overloaded. Both are temporary, so tell the backend to try again later
+        if e.code == 429 or e.code >= 500:
+            raise HTTPException(
+                status_code = 503,
+                detail = "AI is busy, try again later",
+                headers = {"Retry-After": "30"}
+            )
+
+        #anything else (bad key, wrong model name) won't fix itself, so don't tell the backend to retry
+        raise HTTPException(status_code = 500, detail = f"AI configuration error ({e.code})")
+
+    except Exception as e:
+        print("Unexpected error:", e)
+        raise HTTPException(status_code = 500, detail = "Unexpected AI error")
