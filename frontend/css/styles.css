@@ -1,0 +1,151 @@
+:root {
+  --towson-black: #171717;
+  --towson-gold: #ffcc00;
+  --towson-gold-dark: #e0b400;
+  --soft-bg: #f6f6f4;
+  --card-border: #e6e4df;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--soft-bg);
+  color: #202020;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; }
+
+.tr-navbar {
+  background: var(--towson-black);
+  border-bottom: 4px solid var(--towson-gold);
+}
+
+.navbar-brand {
+  letter-spacing: .2px;
+}
+
+.hero-section {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255, 204, 0, .20), transparent 25%),
+    linear-gradient(180deg, #ffffff 0%, #f6f6f4 100%);
+  padding: 4rem 0 2.5rem;
+}
+
+.eyebrow {
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: #796300;
+}
+
+.search-shell {
+  background: #fff;
+  padding: .55rem;
+  border-radius: 1rem;
+  border: 1px solid var(--card-border);
+  box-shadow: 0 14px 35px rgba(0,0,0,.06);
+}
+
+.search-shell .form-control {
+  border: 0;
+  box-shadow: none;
+}
+
+.btn-tr-gold {
+  background: var(--towson-gold);
+  border-color: var(--towson-gold);
+  color: #111;
+  font-weight: 700;
+}
+
+.btn-tr-gold:hover,
+.btn-tr-gold:focus {
+  background: var(--towson-gold-dark);
+  border-color: var(--towson-gold-dark);
+  color: #111;
+}
+
+.feature-card,
+.professor-card,
+.content-card,
+.profile-hero {
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 1rem;
+}
+
+.feature-card,
+.content-card {
+  padding: 1.5rem;
+}
+
+.feature-number {
+  display: inline-grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--towson-gold);
+  font-size: .8rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+
+.professor-card {
+  padding: 1.25rem;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.professor-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(0,0,0,.07);
+}
+
+.rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  background: #fff3b8;
+  color: #4e4000;
+  border-radius: 999px;
+  padding: .3rem .65rem;
+  font-weight: 800;
+}
+
+.profile-hero {
+  padding: 2rem;
+  border-left: 6px solid var(--towson-gold);
+}
+
+.review-item + .review-item {
+  border-top: 1px solid var(--card-border);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
+.tr-footer {
+  background: #202020;
+  color: #d7d7d7;
+  margin-top: 2rem;
+}
+
+.empty-state {
+  background: #fff;
+  border: 1px dashed #c8c8c8;
+  border-radius: 1rem;
+  padding: 2rem;
+  text-align: center;
+  color: #6c757d;
+}
+
+.section-heading {
+  border-bottom: 1px solid var(--card-border);
+  padding-bottom: 1rem;
+}
+
+@media (max-width: 576px) {
+  .hero-section { padding-top: 2.5rem; }
+  .profile-hero { padding: 1.25rem; }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Professor Profile | Towson Reviews</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="professor">
+  <nav class="navbar navbar-expand-lg navbar-dark tr-navbar">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">Towson Reviews</a>
+      <div class="navbar-nav ms-auto">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="search.html">Search</a>
+        <a class="nav-link" href="review.html">Write a Review</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-5">
+    <a href="search.html" class="small text-decoration-none">&larr; Back to search</a>
+
+    <section id="professorHeader" class="profile-hero mt-3 mb-4"></section>
+
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <section class="content-card h-100">
+          <span class="eyebrow">Review summary</span>
+          <h2 class="h4 mt-2">What students commonly say</h2>
+          <p id="aiSummary" class="text-secondary mb-0"></p>
+        </section>
+      </div>
+
+      <div class="col-lg-7">
+        <section class="content-card">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <span class="eyebrow">Student feedback</span>
+              <h2 class="h4 mt-2 mb-0">Reviews</h2>
+            </div>
+            <a id="writeReviewButton" class="btn btn-tr-gold" href="review.html">Write a review</a>
+          </div>
+          <div id="reviewList" class="mt-4"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="tr-footer">
+    <div class="container py-4">Towson Reviews · COSC 412 Group 5</div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
