@@ -7,46 +7,44 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.towsonreviews.backend.model.Review;
+import com.towsonreviews.backend.model.Professor;
+import com.towsonreviews.backend.service.ProfessorService;
 import com.towsonreviews.backend.service.ReviewService;
 
 @RestController
-@RequestMapping("/api/professors/{professorId}/reviews")
+@RequestMapping("/api/professors")
 @CrossOrigin(origins = "*")
 public class ProfessorController {
 
+    private final ProfessorService professorService;
     private final ReviewService reviewService;
 
-    public ProfessorController(ReviewService reviewService) {
+    public ProfessorController(ProfessorService professorService, ReviewService reviewService) {
+        this.professorService = professorService;
         this.reviewService = reviewService;
     }
 
     @GetMapping
-    public List<Review> getReviews(@PathVariable Long professorId) {
-        return reviewService.getReviewsByProfessor(professorId);
-    }
-
-    @GetMapping("/average")
-    public Map<String, Double> getAverageRating(@PathVariable Long professorId) {
-        return Map.of("averageRating", reviewService.getAverageRating(professorId));
-    }
-
-    @PostMapping
-    public ResponseEntity<?> addReview(@PathVariable Long professorId,@RequestBody Map<String, Object> request) {
-
-        try {
-            Double rating = Double.valueOf(request.get("rating").toString());
-            String reviewText = (String) request.get("reviewText");
-
-            return reviewService.addReview(professorId, rating, reviewText).map(review -> ResponseEntity.ok(review)).orElse(ResponseEntity.notFound().build());
-
-        } catch (IllegalArgumentException | NullPointerException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage() == null ? "Invalid review." : e.getMessage()));
+    public List<Professor> getProfessors(@RequestParam(required = false) String search) {
+        if (search != null && !search.isBlank()) {
+            return professorService.searchProfessors(search.trim());
         }
+        return professorService.getAllProfessors();
+    }
+
+    @GetMapping("/{professorId}")
+    public ResponseEntity<Professor> getProfessorById(@PathVariable Integer professorId) {
+        return professorService.getProfessorById(professorId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{professorId}/reviews/average")
+    public Map<String, Double> getAverageRating(@PathVariable Integer professorId) {
+        return Map.of("averageRating", reviewService.getAverageRating(professorId));
     }
 }

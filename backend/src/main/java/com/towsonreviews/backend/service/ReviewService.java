@@ -1,4 +1,3 @@
-
 package com.towsonreviews.backend.service;
 
 import java.util.List;
@@ -22,19 +21,19 @@ public class ReviewService {
         this.professorRepository = professorRepository;
     }
 
-    public List<Review> getReviewsByProfessor(Long professorId) {
-        return reviewRepository.findByProfessorId(professorId);
+    public List<Review> getReviewsByProfessor(Integer professorId) {
+        return reviewRepository.findByProfessor_ProfessorId(professorId);
     }
 
-    public Double getAverageRating(Long professorId) {
+    public Double getAverageRating(Integer professorId) {
         Double average = reviewRepository.findAverageRatingByProfessorId(professorId);
         return average != null ? average : 0.0;
     }
 
-    public Optional<Review> addReview(Long professorId, Double rating, String reviewText) {
+    public Optional<Review> addReview(Integer professorId, Double rating, String reviewText) {
 
         if (rating == null || rating < 0 || rating > 5) {
-            throw new IllegalArgumentException("Rating must be between 0 and 5.");
+            throw new IllegalArgumentException("Rating must between 0 and 5.");
         }
 
         if (reviewText == null || reviewText.trim().length() < 10 || reviewText.length() > 800) {
