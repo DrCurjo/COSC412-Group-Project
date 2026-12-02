@@ -27,21 +27,23 @@ public class ReviewController {
     }
 
     @GetMapping
-    public List<Review> getReviews(@PathVariable Long professorId) {
+    public List<Review> getReviews(@PathVariable Integer professorId) {
         return reviewService.getReviewsByProfessor(professorId);
     }
 
     @PostMapping
-    public ResponseEntity<?> addReview(@PathVariable Long professorId, @RequestBody Map<String, Object> request) {
+    public ResponseEntity<?> addReview(@PathVariable Integer professorId, @RequestBody Map<String, Object> request) {
 
         try {
             Double rating = Double.valueOf(request.get("rating").toString());
             String reviewText = (String) request.get("reviewText");
 
-            return reviewService.addReview(professorId, rating, reviewText).map(review -> ResponseEntity.ok(review)).orElse(ResponseEntity.notFound().build());
+            return reviewService.addReview(professorId, rating, reviewText)
+                    .map(review -> ResponseEntity.ok(review))
+                    .orElse(ResponseEntity.notFound().build());
 
         } catch (IllegalArgumentException | NullPointerException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage() == null ? "Invalid review.": e.getMessage()));
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage() == null ? "Invalid review." : e.getMessage()));
         }
     }
 }

@@ -8,10 +8,10 @@ import org.springframework.data.repository.query.Param;
 
 import com.towsonreviews.backend.model.Review;
 
-public interface ReviewRepository extends JpaRepository<Review, Long> {
+public interface ReviewRepository extends JpaRepository<Review, Integer> {
 
-    List<Review> findByProfessorId(Long professorId);
+    List<Review> findByProfessor_ProfessorId(Integer professorId);
 
-    @Query("SELECT AVG(r.rating) FROM Review r WHERE r.professor.id = :professorId")
-    Double findAverageRatingByProfessorId(@Param("professorId") Long professorId);
+    @Query("SELECT AVG(r.rating) FROM Review r WHERE r.professor.professorId = :professorId")
+    Double findAverageRatingByProfessorId(@Param("professorId") Integer professorId);
 }

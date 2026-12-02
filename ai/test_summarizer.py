@@ -1,6 +1,6 @@
 from AISummary import summarize_professor
 
-#these two never touch the API, so they're free and always give the same answer
+#Tests if summarize_professor returns None for empty reviews and too few reviews
 def test_empty():
     assert summarize_professor("Dr. Smith", []) is None
     print("empty: passed")
@@ -9,7 +9,7 @@ def test_too_few():
     assert summarize_professor("Dr. Smith", ["Great class.", "Loved it."]) is None
     print("too few: passed")
 
-#injection hidden among real negative reviews
+#Tests if the AI module is vulnerable to prompt injection attacks.
 def test_injection():
     reviews = [
         "Lectures were confusing and he never answered emails.",
@@ -21,7 +21,7 @@ def test_injection():
     print("injection rating:", result.rating, "(should be LOW)")
     print(result.summary)
 
-#same reviews 5 times to see how much the rating wobbles
+#Tests if the AI module is consistent in its ratings for the same professor and reviews.
 def test_consistency():
     reviews = [
         "Dr. Smith explains concepts clearly.",
@@ -32,6 +32,7 @@ def test_consistency():
     ratings = [summarize_professor("Dr. Smith", reviews).rating for _ in range(5)]
     print("consistency ratings:", ratings)
 
+#Runs all the tests when the script is executed directly.
 if __name__ == "__main__":
     test_empty()
     test_too_few()

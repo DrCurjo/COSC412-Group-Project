@@ -22,8 +22,8 @@ public class ProfessorService {
         return professorRepository.findAll();
     }
 
-    public Optional<Professor> getProfessorById(Long id) {
-        return professorRepository.findById(id);
+    public Optional<Professor> getProfessorById(Integer professorId) {
+        return professorRepository.findById(professorId);
     }
 
     public List<Professor> searchProfessors(String search) {
