@@ -29,7 +29,7 @@ Code for this section lives in the "ai/" folder
    pip install -r ai/requirements.txt
    ```
 
-   3. Copy "ai/.env.example" to "ai/.env" and add your own Gemini API key from Google AI Studio (I won't run without it). Don't commit your ".env" file
+   3. Copy "ai/.env.example" to "ai/.env" and add your own Gemini API key from Google AI Studio (it won't run without it). Don't commit your ".env" file
 
 ### Running the tests
 
