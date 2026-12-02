@@ -8,6 +8,7 @@ const byId = id => document.getElementById(id);
 async function request(path, options = {}, allowMissing = false) {
   const response = await fetch(path, options);
   if (allowMissing && response.status === 404) return null;
+  if (response.status === 204) return null;
   if (!response.ok) {
     const detail = await response.json().catch(() => ({}));
     throw new Error(detail.error || `Request failed (${response.status}).`);
@@ -36,12 +37,13 @@ async function loadFeedback(id) {
   const [reviews, score, summary] = await Promise.all([
     request(`${path}/reviews`), request(`${path}/reviews/average`), request(`${path}/summary`, {}, true)
   ]);
-  return { reviews, rating:score.averageRating, summary:summary?.summaryText || "No review summary available yet." };
+  return { reviews, rating:score.averageRating, summary };
 }
 
 // Build a card using database-backed feedback instead of the hardcoded PROFESSORS array.
 async function professorCard(p) {
-  const {reviews, rating, summary} = await loadFeedback(p.id);
+  const {reviews, rating, summary: savedSummary} = await loadFeedback(p.id);
+  const summary = savedSummary?.summaryText || "No review summary available yet.";
   const preview = summary.length > 115 ? summary.slice(0,115) + "..." : summary;
   return `
     <div class="col-md-6 col-lg-4">
@@ -123,13 +125,49 @@ async function setupProfessor() {
         <div class="text-center"><div class="rating-pill fs-5">${ratingText(feedback.rating,reviews.length)}</div>
           <div class="small text-secondary mt-1">Average rating</div></div>
       </div>`;
-    if (summary) summary.textContent = feedback.summary;
+    if (summary) summary.textContent = feedback.summary?.summaryText || "No review summary available yet.";
+    setupSummary(p.id, feedback.summary);
     if (list) list.innerHTML = reviews.length ? reviews.map(r => `
       <article class="review-item"><div class="d-flex justify-content-between gap-3">
         <strong>★ ${Number(r.rating).toFixed(1)}</strong><span class="small text-secondary">${escapeHtml(dateLabel(r.createdAt))}</span>
       </div><p class="mb-0 mt-2">${escapeHtml(r.reviewText)}</p></article>`).join("") : '<div class="empty-state">No reviews yet. Be the first to write one.</div>';
     if (button) { button.href = `review.html?id=${encodeURIComponent(p.id)}`; button.style.display = ""; }
   } catch (error) { if (header) header.innerHTML = errorMessage(error); }
+}
+
+function setupSummary(professorId, savedSummary) {
+  const button = byId("generateSummaryButton");
+  const summary = byId("aiSummary");
+  const meta = byId("aiSummaryMeta");
+  if (!button || !summary || !meta) return;
+
+  function render(data) {
+    const updatedAt = data?.updatedAt ? new Date(data.updatedAt) : null;
+    button.textContent = data?.summaryText ? "Refresh summary" : "Generate summary";
+    if (data?.summaryText) summary.textContent = data.summaryText;
+    meta.textContent = updatedAt && !Number.isNaN(updatedAt.getTime())
+      ? `Saved ${updatedAt.toLocaleString()}`
+      : "";
+  }
+
+  render(savedSummary);
+  button.disabled = false;
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = "Generating…";
+    meta.textContent = "Generating a summary from student reviews…";
+    try {
+      const generated = await request(`${API}/${encodeURIComponent(professorId)}/summary`, {method: "POST"});
+      if (generated) savedSummary = generated;
+      render(savedSummary);
+      if (!generated) meta.textContent = "At least 3 written reviews are required to generate a summary.";
+    } catch (error) {
+      render(savedSummary);
+      meta.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
 }
 
 // Review form: populate the dropdown from the real database, and POST a valid review.

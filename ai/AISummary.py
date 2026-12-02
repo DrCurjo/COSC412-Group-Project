@@ -7,9 +7,6 @@ from pydantic import BaseModel, Field
 #Called so my .env file gets read
 load_dotenv()
 
-#Creates a client object
-client = genai.Client()
-
 #Creates a schema that shapes what the output the model gives
 class ProfessorReviewSummary(BaseModel):
     summary: str = Field(description = "A concise 2-3 sentence summary of the student's feedback.")
@@ -53,15 +50,15 @@ def summarize_professor(name, reviews):
     content = "Professor: " + name + "\nReviews:\n" + reviewList
 
     #sends the prompt to the model and returns a response
-    response = client.models.generate_content(
-        model = MODEL,
-        contents = content,
-        #restricts the model to only use the reviews provided and not make up any information about the professor
-        config = types.GenerateContentConfig(
-            system_instruction = SYSTEM_INSTRUCTION,
-            response_mime_type = "application/json",
-            response_schema = ProfessorReviewSummary,
-            temperature = 0.2
+    with genai.Client() as client:
+        response = client.models.generate_content(
+            model=MODEL,
+            contents=content,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_INSTRUCTION,
+                response_mime_type="application/json",
+                response_schema=ProfessorReviewSummary,
+                temperature=0.2,
             )
         )
     return response.parsed

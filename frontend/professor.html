@@ -27,9 +27,17 @@
     <div class="row g-4">
       <div class="col-lg-5">
         <section class="content-card h-100">
-          <span class="eyebrow">Review summary</span>
-          <h2 class="h4 mt-2">What students commonly say</h2>
-          <p id="aiSummary" class="text-secondary mb-0"></p>
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <span class="eyebrow">Review summary</span>
+              <h2 class="h4 mt-2">What students commonly say</h2>
+            </div>
+            <button id="generateSummaryButton" type="button" class="btn btn-sm btn-outline-secondary" disabled>
+              Generate summary
+            </button>
+          </div>
+          <p id="aiSummary" class="text-secondary mb-0 mt-2" style="white-space: pre-line;"></p>
+          <small id="aiSummaryMeta" class="text-muted d-block mt-2" role="status"></small>
         </section>
       </div>
 
