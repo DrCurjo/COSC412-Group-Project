@@ -1,233 +1,170 @@
-const PROFESSORS = [
-  {
-    id: 1,
-    firstName: "Jordan",
-    lastName: "Smith",
-    department: "Computer and Information Sciences",
-    rating: 4.5,
-    summary: "Students commonly describe this professor as organized, approachable, and clear when explaining difficult material. Reviews also mention that assignments require steady effort and keeping up with weekly work.",
-    reviews: [
-      { rating: 5.0, text: "Explains concepts clearly and is helpful during office hours.", date: "Nov 2026" },
-      { rating: 4.0, text: "Fair class. The projects take time, but expectations are clear.", date: "Oct 2026" }
-    ]
-  },
-  {
-    id: 2,
-    firstName: "Taylor",
-    lastName: "Nguyen",
-    department: "Mathematics",
-    rating: 4.2,
-    summary: "Feedback often mentions detailed examples, clear grading expectations, and a fast class pace. Students recommend attending class regularly and practicing problems outside of lecture.",
-    reviews: [
-      { rating: 4.5, text: "Good explanations and lots of useful examples before exams.", date: "Nov 2026" },
-      { rating: 4.0, text: "Moves quickly but answers questions well.", date: "Sep 2026" }
-    ]
-  },
-  {
-    id: 3,
-    firstName: "Morgan",
-    lastName: "Davis",
-    department: "Business Analytics",
-    rating: 3.9,
-    summary: "Students appreciate practical examples and project-based assignments. Common concerns include heavier workloads near major project deadlines.",
-    reviews: [
-      { rating: 4.0, text: "Projects feel useful and connected to real business problems.", date: "Oct 2026" },
-      { rating: 3.5, text: "Interesting material, but project weeks can get busy.", date: "Sep 2026" }
-    ]
-  },
-  {
-    id: 4,
-    firstName: "Casey",
-    lastName: "Williams",
-    department: "Psychology",
-    rating: 4.7,
-    summary: "Reviews consistently highlight engaging lectures, supportive communication, and well-structured exams. Students often recommend taking good notes during class.",
-    reviews: [
-      { rating: 5.0, text: "One of my favorite classes. Very engaging lectures.", date: "Nov 2026" }
-    ]
+// Towson Reviews: shared browser script. Spring Boot serves both the HTML and the API.
+// The relative URL keeps requests on the same origin (usually http://localhost:8080).
+const API = "/api/professors";
+const byId = id => document.getElementById(id);
+
+// Send a request and convert the backend's JSON response into JavaScript data.
+// Errors are reported rather than silently falling back to sample data.
+async function request(path, options = {}, allowMissing = false) {
+  const response = await fetch(path, options);
+  if (allowMissing && response.status === 404) return null;
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({}));
+    throw new Error(detail.error || `Request failed (${response.status}).`);
   }
-];
-
-function storedReviews() {
-  try {
-    return JSON.parse(localStorage.getItem("towsonReviews") || "[]");
-  } catch {
-    return [];
-  }
+  return response.json();
 }
 
-function allReviewsForProfessor(id, professor) {
-  const added = storedReviews().filter(r => Number(r.professorId) === Number(id));
-  return [...added, ...(professor.reviews || [])];
+function escapeHtml(value) {
+  return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
+}
+function getQuery(name) { return new URLSearchParams(window.location.search).get(name); }
+function errorMessage(error) { return `<div class="alert alert-danger">${escapeHtml(error.message)} Make sure the Spring Boot server and MySQL are running.</div>`; }
+function professorName(p) { return `${p.firstName} ${p.lastName}`; }
+function ratingText(rating, count) { return count === 0 ? "Not rated" : `★ ${Number(rating).toFixed(1)}`; }
+function dateLabel(value) {
+  if (!value) return "Recent";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "Recent" : d.toLocaleDateString(undefined, {month:"short",year:"numeric"});
 }
 
-function averageRating(professor) {
-  const reviews = allReviewsForProfessor(professor.id, professor);
-  if (!reviews.length) return professor.rating;
-  const sum = reviews.reduce((total, review) => total + Number(review.rating), 0);
-  return sum / reviews.length;
+// Fetch reviews, calculated average, and saved summary for one professor.
+// A missing summary is expected when the database has no summary for that professor.
+async function loadFeedback(id) {
+  const path = `${API}/${encodeURIComponent(id)}`;
+  const [reviews, score, summary] = await Promise.all([
+    request(`${path}/reviews`), request(`${path}/reviews/average`), request(`${path}/summary`, {}, true)
+  ]);
+  return { reviews, rating:score.averageRating, summary:summary?.summaryText || "No review summary available yet." };
 }
 
-function professorCard(p) {
-  const rating = averageRating(p).toFixed(1);
+// Build a card using database-backed feedback instead of the hardcoded PROFESSORS array.
+async function professorCard(p) {
+  const {reviews, rating, summary} = await loadFeedback(p.id);
+  const preview = summary.length > 115 ? summary.slice(0,115) + "..." : summary;
   return `
     <div class="col-md-6 col-lg-4">
       <article class="professor-card h-100 d-flex flex-column">
         <div class="d-flex justify-content-between gap-3 align-items-start">
-          <div>
-            <div class="small text-secondary">${p.department}</div>
-            <h3 class="h5 mt-1 mb-2">${p.firstName} ${p.lastName}</h3>
-          </div>
-          <span class="rating-pill">★ ${rating}</span>
+          <div><div class="small text-secondary">${escapeHtml(p.department)}</div>
+            <h3 class="h5 mt-1 mb-2">${escapeHtml(professorName(p))}</h3></div>
+          <span class="rating-pill">${ratingText(rating,reviews.length)}</span>
         </div>
-        <p class="text-secondary small flex-grow-1">${p.summary.slice(0, 115)}...</p>
-        <a class="btn btn-outline-dark mt-2" href="professor.html?id=${p.id}">View Professor</a>
+        <p class="text-secondary small flex-grow-1">${escapeHtml(preview)}</p>
+        <a class="btn btn-outline-dark mt-2" href="professor.html?id=${encodeURIComponent(p.id)}">View Professor</a>
       </article>
     </div>`;
 }
 
-function getQuery(name) {
-  return new URLSearchParams(window.location.search).get(name);
-}
-
-function setupHome() {
-  const featured = document.getElementById("featuredProfessors");
-  if (featured) featured.innerHTML = PROFESSORS.slice(0, 3).map(professorCard).join("");
-
-  const form = document.getElementById("homeSearchForm");
-  const input = document.getElementById("homeSearch");
-  form?.addEventListener("submit", (event) => {
+// Home: load featured professors from MySQL through Spring Boot, and redirect search input.
+async function setupHome() {
+  const featured = byId("featuredProfessors");
+  const form = byId("homeSearchForm"), input = byId("homeSearch");
+  form?.addEventListener("submit", event => {
     event.preventDefault();
-    const query = input.value.trim();
-    window.location.href = `search.html?q=${encodeURIComponent(query)}`;
+    window.location.href = `search.html?q=${encodeURIComponent(input.value.trim())}`;
   });
+  if (!featured) return;
+  featured.innerHTML = '<div class="text-secondary">Loading professors...</div>';
+  try {
+    const professors = await request(`${API}/featured`);
+    featured.innerHTML = professors.length ? (await Promise.all(professors.map(professorCard))).join("") : '<div class="empty-state">No professors available.</div>';
+  } catch (error) { featured.innerHTML = errorMessage(error); }
 }
 
-function renderSearch(query = "") {
-  const normalized = query.toLowerCase().trim();
-  const results = PROFESSORS.filter(p => {
-    const haystack = `${p.firstName} ${p.lastName} ${p.department}`.toLowerCase();
-    return !normalized || haystack.includes(normalized);
-  });
-
-  const container = document.getElementById("searchResults");
-  const count = document.getElementById("resultCount");
-  if (count) count.textContent = `${results.length} professor${results.length === 1 ? "" : "s"}`;
-
+// Search: the backend performs the search against the database and returns matching professor records.
+// A sequence number prevents an older slow response from replacing newer search results.
+let searchSequence = 0;
+async function renderSearch(query = "") {
+  const sequence = ++searchSequence;
+  const container = byId("searchResults"), count = byId("resultCount");
   if (!container) return;
-  container.innerHTML = results.length
-    ? results.map(professorCard).join("")
-    : `<div class="col-12"><div class="empty-state">No professors matched your search.</div></div>`;
+  container.innerHTML = '<div class="text-secondary">Searching...</div>';
+  if (count) count.textContent = "";
+  try {
+    const results = await request(query ? `${API}/search?q=${encodeURIComponent(query)}` : API);
+    const html = await Promise.all(results.map(professorCard));
+    if (sequence !== searchSequence) return;
+    if (count) count.textContent = `${results.length} professor${results.length === 1 ? "" : "s"}`;
+    container.innerHTML = html.length ? html.join("") : '<div class="col-12"><div class="empty-state">No professors matched your search.</div></div>';
+  } catch (error) { if (sequence === searchSequence) container.innerHTML = errorMessage(error); }
 }
-
 function setupSearch() {
-  const input = document.getElementById("searchInput");
-  const initial = getQuery("q") || "";
+  const input = byId("searchInput"), initial = getQuery("q") || "";
   if (input) input.value = initial;
-  renderSearch(initial);
-
-  document.getElementById("searchForm")?.addEventListener("submit", (event) => {
+  byId("searchForm")?.addEventListener("submit", event => {
     event.preventDefault();
     const query = input.value.trim();
     const url = new URL(window.location.href);
-    if (query) url.searchParams.set("q", query);
-    else url.searchParams.delete("q");
+    if (query) url.searchParams.set("q",query); else url.searchParams.delete("q");
     history.replaceState({}, "", url);
     renderSearch(query);
   });
+  return renderSearch(initial);
 }
 
-function setupProfessor() {
-  const id = Number(getQuery("id") || 1);
-  const p = PROFESSORS.find(prof => prof.id === id) || PROFESSORS[0];
-  const reviews = allReviewsForProfessor(p.id, p);
-  const rating = averageRating(p).toFixed(1);
-
-  const header = document.getElementById("professorHeader");
-  if (header) {
-    header.innerHTML = `
+// Profile: retrieve the selected professor, ratings, reviews, and saved summary from the API.
+async function setupProfessor() {
+  const id = getQuery("id");
+  const header = byId("professorHeader"), summary = byId("aiSummary"), list = byId("reviewList"), button = byId("writeReviewButton");
+  if (button) button.style.display = "none";
+  if (header) header.textContent = "Loading professor...";
+  try {
+    if (!id || !/^\d+$/.test(id)) throw new Error("Choose a valid professor from the search page.");
+    const p = await request(`${API}/${encodeURIComponent(id)}`);
+    const feedback = await loadFeedback(p.id);
+    const reviews = feedback.reviews;
+    if (header) header.innerHTML = `
       <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center">
-        <div>
-          <div class="small text-secondary">${p.department}</div>
-          <h1 class="display-6 fw-bold mb-1">${p.firstName} ${p.lastName}</h1>
-          <div class="text-secondary">${reviews.length} review${reviews.length === 1 ? "" : "s"}</div>
-        </div>
-        <div class="text-center">
-          <div class="rating-pill fs-5">★ ${rating}</div>
-          <div class="small text-secondary mt-1">Average rating</div>
-        </div>
+        <div><div class="small text-secondary">${escapeHtml(p.department)}</div>
+          <h1 class="display-6 fw-bold mb-1">${escapeHtml(professorName(p))}</h1>
+          <div class="text-secondary">${reviews.length} review${reviews.length === 1 ? "" : "s"}</div></div>
+        <div class="text-center"><div class="rating-pill fs-5">${ratingText(feedback.rating,reviews.length)}</div>
+          <div class="small text-secondary mt-1">Average rating</div></div>
       </div>`;
-  }
-
-  const summary = document.getElementById("aiSummary");
-  if (summary) summary.textContent = p.summary;
-
-  const reviewList = document.getElementById("reviewList");
-  if (reviewList) {
-    reviewList.innerHTML = reviews.length
-      ? reviews.map(r => `
-        <article class="review-item">
-          <div class="d-flex justify-content-between gap-3">
-            <strong>★ ${Number(r.rating).toFixed(1)}</strong>
-            <span class="small text-secondary">${r.date || "Recent"}</span>
-          </div>
-          <p class="mb-0 mt-2">${escapeHtml(r.text)}</p>
-        </article>`).join("")
-      : `<div class="empty-state">No reviews yet. Be the first to write one.</div>`;
-  }
-
-  const button = document.getElementById("writeReviewButton");
-  if (button) button.href = `review.html?id=${p.id}`;
+    if (summary) summary.textContent = feedback.summary;
+    if (list) list.innerHTML = reviews.length ? reviews.map(r => `
+      <article class="review-item"><div class="d-flex justify-content-between gap-3">
+        <strong>★ ${Number(r.rating).toFixed(1)}</strong><span class="small text-secondary">${escapeHtml(dateLabel(r.createdAt))}</span>
+      </div><p class="mb-0 mt-2">${escapeHtml(r.reviewText)}</p></article>`).join("") : '<div class="empty-state">No reviews yet. Be the first to write one.</div>';
+    if (button) { button.href = `review.html?id=${encodeURIComponent(p.id)}`; button.style.display = ""; }
+  } catch (error) { if (header) header.innerHTML = errorMessage(error); }
 }
 
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
-function setupReview() {
-  const select = document.getElementById("professorSelect");
-  const selectedId = Number(getQuery("id") || 0);
-
-  if (select) {
-    select.innerHTML = `<option value="">Select a professor</option>` +
-      PROFESSORS.map(p => `<option value="${p.id}">${p.firstName} ${p.lastName} — ${p.department}</option>`).join("");
-    if (selectedId) select.value = String(selectedId);
-  }
-
-  document.getElementById("reviewForm")?.addEventListener("submit", (event) => {
+// Review form: populate the dropdown from the real database, and POST a valid review.
+async function setupReview() {
+  const select = byId("professorSelect"), form = byId("reviewForm"), alert = byId("reviewAlert");
+  const selectedId = getQuery("id"), submit = form?.querySelector('button[type="submit"]');
+  if (!select || !form || !alert) return;
+  if (submit) submit.disabled = true;
+  try {
+    const professors = await request(API);
+    select.innerHTML = '<option value="">Select a professor</option>' + professors.map(p => `<option value="${encodeURIComponent(p.id)}">${escapeHtml(professorName(p))} — ${escapeHtml(p.department)}</option>`).join("");
+    if (selectedId) select.value = selectedId;
+    if (submit) submit.disabled = false;
+  } catch (error) { alert.innerHTML = errorMessage(error); return; }
+  form.addEventListener("submit", async event => {
     event.preventDefault();
-    const professorId = Number(select.value);
-    const rating = Number(document.getElementById("ratingInput").value);
-    const text = document.getElementById("reviewText").value.trim();
-    const alert = document.getElementById("reviewAlert");
-
-    if (!professorId || Number.isNaN(rating) || rating < 0 || rating > 5 || text.length < 10) {
-      alert.innerHTML = `<div class="alert alert-danger">Please choose a professor, enter a rating from 0 to 5, and write at least 10 characters.</div>`;
+    const professorId = select.value, rawRating = byId("ratingInput").value;
+    const rating = Number(rawRating), text = byId("reviewText").value.trim();
+    if (!professorId || rawRating === "" || !Number.isFinite(rating) || rating < 0 || rating > 5 || text.length < 10 || text.length > 800) {
+      alert.innerHTML = '<div class="alert alert-danger">Choose a professor, enter a rating from 0 to 5, and write 10 to 800 characters.</div>';
       return;
     }
-
-    const reviews = storedReviews();
-    reviews.unshift({
-      professorId,
-      rating,
-      text,
-      date: "Just now"
-    });
-    localStorage.setItem("towsonReviews", JSON.stringify(reviews));
-
-    alert.innerHTML = `<div class="alert alert-success">Your review was submitted successfully.</div>`;
-    event.target.reset();
-    setTimeout(() => {
-      window.location.href = `professor.html?id=${professorId}`;
-    }, 650);
+    if (submit) submit.disabled = true;
+    try {
+      // The backend validates this again and saves it to MySQL. No browser-local storage is used.
+      await request(`${API}/${encodeURIComponent(professorId)}/reviews`, {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({rating,reviewText:text})
+      });
+      alert.innerHTML = '<div class="alert alert-success">Your review was submitted successfully.</div>';
+      window.location.href = `professor.html?id=${encodeURIComponent(professorId)}`;
+    } catch (error) { alert.innerHTML = errorMessage(error); if (submit) submit.disabled = false; }
   });
 }
 
+// The HTML data-page attribute selects the proper page initializer.
 const page = document.body.dataset.page;
 if (page === "home") setupHome();
 if (page === "search") setupSearch();

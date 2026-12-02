@@ -1,52 +1,42 @@
 package com.towsonreviews.backend.controller;
 
 import java.util.List;
-import java.util.Map;
-
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import com.towsonreviews.backend.model.Professor;
+import com.towsonreviews.backend.service.ProfessorService;
 
-import com.towsonreviews.backend.model.Review;
-import com.towsonreviews.backend.service.ReviewService;
-
+// This controller handles professor information, not reviews.
 @RestController
-@RequestMapping("/api/professors/{professorId}/reviews")
-@CrossOrigin(origins = "*")
+@RequestMapping("/api/professors")
 public class ProfessorController {
+    private final ProfessorService professorService;
 
-    private final ReviewService reviewService;
-
-    public ProfessorController(ReviewService reviewService) {
-        this.reviewService = reviewService;
+    public ProfessorController(ProfessorService professorService) {
+        this.professorService = professorService;
     }
 
+    // GET /api/professors: load the professor directory.
     @GetMapping
-    public List<Review> getReviews(@PathVariable Long professorId) {
-        return reviewService.getReviewsByProfessor(professorId);
+    public List<Professor> getAllProfessors() {
+        return professorService.getAllProfessors();
     }
 
-    @GetMapping("/average")
-    public Map<String, Double> getAverageRating(@PathVariable Long professorId) {
-        return Map.of("averageRating", reviewService.getAverageRating(professorId));
+    // GET /api/professors/search?q=Jordan: search by name or department.
+    @GetMapping("/search")
+    public List<Professor> searchProfessors(@RequestParam(name="q", defaultValue="") String query) {
+        return query.isBlank() ? professorService.getAllProfessors() : professorService.searchProfessors(query.trim());
     }
 
-    @PostMapping
-    public ResponseEntity<?> addReview(@PathVariable Long professorId,@RequestBody Map<String, Object> request) {
+    // GET /api/professors/featured: load featured cards on the homepage.
+    @GetMapping("/featured")
+    public List<Professor> getFeaturedProfessors() {
+        return professorService.getFeaturedProfessors();
+    }
 
-        try {
-            Double rating = Double.valueOf(request.get("rating").toString());
-            String reviewText = (String) request.get("reviewText");
-
-            return reviewService.addReview(professorId, rating, reviewText).map(review -> ResponseEntity.ok(review)).orElse(ResponseEntity.notFound().build());
-
-        } catch (IllegalArgumentException | NullPointerException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage() == null ? "Invalid review." : e.getMessage()));
-        }
+    // GET /api/professors/1: retrieve a single professor or respond with 404.
+    @GetMapping("/{professorId}")
+    public ResponseEntity<Professor> getProfessor(@PathVariable("professorId") Long id) {
+        return professorService.getProfessorById(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 }
