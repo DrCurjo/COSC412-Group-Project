@@ -17,15 +17,17 @@ public class ProfessorSummary {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "summary_id")
+    private Integer summaryId;
 
     @ManyToOne
     @JoinColumn(name = "professor_id", nullable = false)
     private Professor professor;
 
-    @Column(nullable = false, length = 2000)
+    @Column(name = "summary_text", nullable = false, length = 2000)
     private String summaryText;
 
+    @Column(name = "updated_at", nullable = false, columnDefinition = "DATETIME DEFAULT CURRENT_TIMESTAMP")
     private LocalDateTime updatedAt;
 
     public ProfessorSummary() {
@@ -37,8 +39,12 @@ public class ProfessorSummary {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public Long getId() {
-        return id;
+    public Integer getSummaryId() {
+        return summaryId;
+    }
+
+    public void setSummaryId(Integer summaryId) {
+        this.summaryId = summaryId;
     }
 
     public Professor getProfessor() {

@@ -17,18 +17,20 @@ public class Review {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "review_id")
+    private Integer reviewId;
 
     @ManyToOne
     @JoinColumn(name = "professor_id", nullable = false)
     private Professor professor;
 
-    @Column(nullable = false)
+    @Column(name = "rating", nullable = false)
     private Double rating;
 
-    @Column(nullable = false, length = 800)
+    @Column(name = "review_text", nullable = false, length = 800)
     private String reviewText;
 
+    @Column(name = "created_at", nullable = false, columnDefinition = "DATETIME DEFAULT CURRENT_TIMESTAMP")
     private LocalDateTime createdAt;
 
     public Review() {
@@ -41,8 +43,12 @@ public class Review {
         this.createdAt = LocalDateTime.now();
     }
 
-    public Long getId() {
-        return id;
+    public Integer getReviewId() {
+        return reviewId;
+    }
+
+    public void setReviewId(Integer reviewId) {
+        this.reviewId = reviewId;
     }
 
     public Professor getProfessor() {
